@@ -96,6 +96,57 @@ def test_normalize_phone(raw, expected):
     assert normalize_phone(raw) == expected
 
 
+HINGLISH_OWNER_FIRST = (
+    "mera naam Ramesh hai, meri dukaan ka naam Sharma Hair Studio hai"
+)
+DEVANAGARI_GYM = (
+    "मेरा नाम राहुल वर्मा है। मेरी जिम का नाम पावरहाउस फिटनेस है। "
+    "हमारी सेवाएं हैं - योगा, वेट ट्रेनिंग, कार्डियो और पर्सनल ट्रेनिंग।"
+)
+
+
+def test_business_name_wins_over_owner_hinglish():
+    ex = RuleBasedExtractor().extract(HINGLISH_OWNER_FIRST)
+    assert ex.name == "Sharma Hair Studio"
+
+
+def test_business_name_wins_over_owner_devanagari():
+    ex = RuleBasedExtractor().extract(DEVANAGARI_GYM)
+    assert ex.name == "पावरहाउस फिटनेस"
+    assert ex.business_type == "gym"
+
+
+def test_devanagari_gym_services():
+    ex = RuleBasedExtractor().extract(DEVANAGARI_GYM)
+    assert ex.name == "पावरहाउस फिटनेस"
+    assert "Yoga" in ex.services
+    assert "Weight training" in ex.services
+    assert "Cardio" in ex.services
+    assert "Personal training" in ex.services
+    # All listed services recognised — no partial-services clarification.
+    assert ex.services_partial is False
+
+
+def test_services_cue_partial_clarification(tmp_path):
+    # Cue present, but aerobics/swimming are not in the vocabulary:
+    # only Yoga can be confirmed, so a clarification must name it
+    # instead of silently claiming completeness.
+    brief = (
+        "मेरा नाम राहुल वर्मा है। मेरी जिम का नाम पावरहाउस फिटनेस है। "
+        "हमारी सेवाएं हैं - योगा, एरोबिक्स और स्विमिंग। "
+        "मेरा नंबर 9999999999 है।"
+    )
+    ex = RuleBasedExtractor().extract(brief)
+    assert ex.services_partial is True
+    out = tmp_path / "partial"
+    result = generate_kit(brief, str(out))
+    assert "services_partial" in result["flags"]
+    assert any(
+        "could only confirm" in q and "Yoga" in q
+        for q in result["clarifications"]
+    )
+
+
 # ---------------------------------------------------------------- generation
 @pytest.mark.parametrize("btype,sample", list(SAMPLES.items()))
 def test_each_type_generates_all_outputs(tmp_path, btype, sample):
@@ -271,6 +322,8 @@ def test_api(tmp_path):
     bad = client.post("/api/generate", json={"transcript": " "})
     assert bad.status_code == 400
     assert bad.json()["error"] == "empty_transcript"
+    # Stable contract: detail carries the same code the dashboard maps.
+    assert bad.json()["detail"] == "empty_transcript"
 
     missing = client.post("/api/generate", json={
         "transcript": "I have a shop.", "out": str(tmp_path / "api-sparse"),

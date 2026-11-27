@@ -236,10 +236,15 @@
   const transcriptEl = $("transcript");
   transcriptEl.value = SAMPLE;
 
+  function hideResults() { $("results").classList.remove("show"); }
+
   $("resetBtn").addEventListener("click", () => {
     transcriptEl.value = SAMPLE;
     ["f-name", "f-city", "f-phone"].forEach((id) => { $(id).value = ""; });
     $("f-type").value = "";
+    hideResults();
+    hideNotice();
+    $("status").textContent = "";
     transcriptEl.focus();
   });
 
@@ -293,6 +298,10 @@
       configLines.push("", "Flag: services were not stated — a starter list");
       configLines.push("for this business type was used.");
     }
+    if (flags.includes("services_partial")) {
+      configLines.push("", "Flag: the services list may be incomplete —");
+      configLines.push("only the services above could be confirmed.");
+    }
     $("configSummary").textContent = configLines.join("\n");
 
     const f = result.files || {};
@@ -336,16 +345,28 @@
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.ok !== true) {
-        const detail = (data && (data.detail || data.error)) || ("HTTP " + res.status);
-        showNotice(detail === "empty_transcript"
-          ? "The brief is empty — paste a voice-note transcript first."
-          : "Generation failed: " + detail);
+        hideResults();
+        const code = (data && (data.error || data.detail)) || "";
+        const detail = (data && (data.detail || data.error)) || "";
+        const FRIENDLY = {
+          empty_transcript: "The brief is empty — paste a voice-note transcript first.",
+        };
+        if (FRIENDLY[code]) {
+          showNotice(FRIENDLY[code]);
+        } else if (FRIENDLY[detail]) {
+          showNotice(FRIENDLY[detail]);
+        } else if (detail && detail !== code) {
+          showNotice("Generation failed: " + detail);
+        } else {
+          showNotice("Generation failed — please check the brief and try again.");
+        }
         $("status").textContent = "";
         return;
       }
       render(data);
       $("status").textContent = "Kit generated.";
     } catch (err) {
+      hideResults();
       showNotice("Could not reach the generator API. Is the server running?");
       $("status").textContent = "";
     } finally {

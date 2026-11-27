@@ -46,7 +46,7 @@ def generate(req: GenerateRequest):
         return JSONResponse(
             status_code=400,
             content={"ok": False, "error": "empty_transcript",
-                     "detail": "transcript is empty"},
+                     "detail": "empty_transcript"},
         )
     overrides = {
         k: v for k, v in {
@@ -63,7 +63,9 @@ def generate(req: GenerateRequest):
         result = generate_kit(req.transcript, out_dir,
                               overrides=overrides or None)
     except ValueError as exc:
+        code = str(exc)
         return JSONResponse(
-            status_code=400, content={"ok": False, "error": str(exc)}
+            status_code=400,
+            content={"ok": False, "error": code, "detail": code},
         )
     return result

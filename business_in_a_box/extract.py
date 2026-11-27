@@ -56,38 +56,38 @@ TYPE_KEYWORDS = {
 # Canonical services per type: canonical name -> aliases found in transcripts.
 SERVICE_VOCAB = {
     "clinic": {
-        "General consultation": ["general consultation", "consultation", "checkup", "check-up", "opd"],
-        "Teeth cleaning": ["teeth cleaning", "dental cleaning", "scaling"],
-        "Root canal": ["root canal"],
-        "Braces": ["braces", "orthodontic"],
+        "General consultation": ["general consultation", "consultation", "checkup", "check-up", "opd", "परामर्श", "सामान्य परामर्श"],
+        "Teeth cleaning": ["teeth cleaning", "dental cleaning", "scaling", "दांतों की सफाई", "दांत सफाई"],
+        "Root canal": ["root canal", "रूट कैनाल"],
+        "Braces": ["braces", "orthodontic", "ब्रेसेस"],
         "Vaccination": ["vaccination", "vaccine", "टीकाकरण"],
-        "Blood tests": ["blood test", "pathology", "blood tests"],
-        "X-ray": ["x-ray", "xray"],
-        "Physiotherapy": ["physiotherapy", "physio"],
-        "Eye checkup": ["eye checkup", "eye test"],
-        "Dental implants": ["implant", "dental implants"],
+        "Blood tests": ["blood test", "pathology", "blood tests", "ब्लड टेस्ट", "खून की जांच"],
+        "X-ray": ["x-ray", "xray", "एक्स-रे", "एक्सरे"],
+        "Physiotherapy": ["physiotherapy", "physio", "फिजियोथेरेपी"],
+        "Eye checkup": ["eye checkup", "eye test", "आंखों की जांच", "नेत्र जांच"],
+        "Dental implants": ["implant", "dental implants", "इम्प्लांट"],
     },
     "salon": {
-        "Haircut": ["haircut", "hair cut", "hair cutting", "बाल कटिंग", "हेयरकट"],
+        "Haircut": ["haircut", "hair cut", "hair cutting", "बाल कटिंग", "हेयरकट", "हेयर कटिंग"],
         "Shaving": ["shaving", "shave", "शेविंग"],
-        "Beard trim": ["beard trim", "beard"],
-        "Hair colouring": ["hair colour", "hair color", "colouring", "coloring", "mehndi colour"],
+        "Beard trim": ["beard trim", "beard", "दाढ़ी ट्रिम", "बियर्ड ट्रिम"],
+        "Hair colouring": ["hair colour", "hair color", "colouring", "coloring", "mehndi colour", "हेयर कलर", "हेयर कलरिंग"],
         "Facial": ["facial", "फेशियल"],
         "Massage": ["massage", "मसाज"],
-        "Manicure": ["manicure"],
-        "Pedicure": ["pedicure"],
-        "Bridal makeup": ["bridal", "makeup"],
-        "Spa": ["spa"],
+        "Manicure": ["manicure", "मैनिक्योर", "मैनीक्योर"],
+        "Pedicure": ["pedicure", "पेडिक्योर", "पैडीक्योर"],
+        "Bridal makeup": ["bridal", "makeup", "मेकअप", "दुल्हन मेकअप"],
+        "Spa": ["spa", "स्पा"],
     },
     "gym": {
-        "Weight training": ["weight training", "weights"],
-        "Cardio": ["cardio"],
-        "Personal training": ["personal training", "personal trainer"],
+        "Weight training": ["weight training", "weights", "वेट ट्रेनिंग", "वेटट्रेनिंग", "वजन प्रशिक्षण"],
+        "Cardio": ["cardio", "कार्डियो"],
+        "Personal training": ["personal training", "personal trainer", "पर्सनल ट्रेनिंग", "पर्सनल ट्रेनर", "व्यक्तिगत प्रशिक्षण"],
         "Yoga": ["yoga", "योगा", "योग"],
-        "Zumba": ["zumba"],
-        "CrossFit": ["crossfit"],
-        "Diet plans": ["diet plan", "diet plans", "nutrition"],
-        "Steam and shower": ["steam"],
+        "Zumba": ["zumba", "ज़ुम्बा", "जुम्बा"],
+        "CrossFit": ["crossfit", "क्रॉसफिट", "क्रॉसफ़िट", "क्रासफिट"],
+        "Diet plans": ["diet plan", "diet plans", "nutrition", "डाइट प्लान", "डाइट"],
+        "Steam and shower": ["steam", "स्टीम"],
     },
     "kirana": {
         "Groceries": ["groceries", "grocery", "किराना सामान"],
@@ -159,12 +159,42 @@ _STOP_TRAILING = re.compile(
 )
 
 
+_SERVICE_CUES = ("सेवाएं", "सेवाएँ", "सुविधाएं", "सुविधाएँ", "services", "facilities")
+
+
+def _services_cue_partial(text_low: str, found_count: int) -> bool:
+    """True when a services cue lists more items than were recognised."""
+    cue_idx = -1
+    cue_len = 0
+    for cue in _SERVICE_CUES:
+        idx = text_low.find(cue)
+        if idx != -1 and (cue_idx == -1 or idx < cue_idx):
+            cue_idx, cue_len = idx, len(cue)
+    if cue_idx == -1:
+        return False
+    tail = text_low[cue_idx + cue_len:]
+    # Cut the tail at the end of the services sentence / next topic.
+    tail = re.split(r"[।.\n]|मेरा नंबर|मेरा नम्बर|phone|call|नंबर|खुल|open", tail, maxsplit=1)[0]
+    tail = re.sub(r"^\s*(?:हैं|है|are|is|:|-)+\s*", "", tail)
+    if not tail.strip():
+        return False
+    parts = [p.strip(" -:") for p in re.split(r",|और| and | व ", tail)]
+    listed = [p for p in parts if len(p) >= 2]
+    if len(listed) > found_count:
+        return True
+    # Fallback: cue present but only 0-1 recognised and the tail clearly
+    # names something (long enough to be a list).
+    return found_count <= 1 and len(tail.strip()) >= 12
+
+
 @dataclass
 class Extraction:
     name: str = ""
     business_type: str = ""
     services: list = field(default_factory=list)
     services_defaulted: bool = False
+    services_cue: bool = False
+    services_partial: bool = False
     city: str = ""
     phone: str = ""            # normalised 10-digit, "" if none/invalid
     phone_raw: str = ""        # raw candidate as heard, "" if none found
@@ -209,16 +239,48 @@ def _clean_name(raw: str) -> str:
 
 
 def _extract_name(text: str) -> str:
-    patterns = [
+    # Priority 1: explicit BUSINESS-name patterns. These must win over
+    # owner-name patterns ("mera naam Ramesh hai") wherever both appear.
+    business_patterns = [
+        # Devanagari: <possessive> <business-word> का नाम X है
+        r"का\s+नाम\s+([^।.,]+?)\s*(?:है|हैं|$)",
+        # Hinglish: <possessive> <business-word> ka naam X hai
+        r"ka\s+naam\s+([^.,]+?)\s*(?:hai|hain)\b",
+        # English: business name is X
+        r"business\s+name\s+is\s+([^.,]+?)(?:\s+in\s+[A-Z]|\s*[,.;]|$)",
+        # English: my/our <business-word> is called/named X
+        r"(?:my|our)\s+(?:\w+\s+){0,3}?\bis\s+(?:called|named)\s+([^.,]+?)(?:\s+in\s+[A-Z]|\s*[,.;]|$)",
+        # English: is called X / is named X (generic)
+        r"(?:is\s+)?(?:called|named)\s+([^.,]+?)(?:\s+in\s+[A-Z]|\s*[,.;]|$)",
+    ]
+    for pat in business_patterns:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            name = _clean_name(m.group(1))
+            if name and len(name) >= 2:
+                return name
+    # Priority 2: generic naam patterns (may be the business name when no
+    # explicit business pattern was given).
+    generic_patterns = [
         # Devanagari: नाम Style Hub है / नाम शर्मा सैलून है
         r"नाम\s+([^।.,]+?)\s*(?:है|हैं)",
-        # Hinglish: naam Gupta General Store hai / ka naam X hai
+        # Hinglish: naam Gupta General Store hai
         r"naam\s+([^.,]+?)\s*(?:hai|hain)\b",
-        # English: is called X / is named X
-        r"(?:is\s+)?(?:called|named)\s+([^.,]+?)(?:\s+in\s+[A-Z]|\s*[,.;]|$)",
-        # English: my name is X (owner naming the business) — only with a type word nearby is risky; keep as last resort below.
     ]
-    for pat in patterns:
+    for pat in generic_patterns:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            name = _clean_name(m.group(1))
+            if name and len(name) >= 2:
+                return name
+    # Priority 3 (fallback only): owner-name patterns — "mera naam X hai",
+    # "मेरा नाम X है", "my name is X". Used only when nothing above matched.
+    owner_patterns = [
+        r"मेरा\s+नाम\s+([^।.,]+?)\s*(?:है|हैं|$)",
+        r"(?:mera|meri|my)\s+name\s+is\s+([^.,]+?)(?:\s+in\s+[A-Z]|\s*[,.;]|$)",
+        r"mera\s+naam\s+([^.,]+?)\s*(?:hai|hain)\b",
+    ]
+    for pat in owner_patterns:
         m = re.search(pat, text, re.IGNORECASE)
         if m:
             name = _clean_name(m.group(1))
@@ -322,6 +384,11 @@ class RuleBasedExtractor(Extractor):
         ex.services, ex.services_defaulted = _extract_services(
             text_low, ex.business_type
         )
+        ex.services_cue = any(cue in text_low for cue in _SERVICE_CUES)
+        if ex.services_cue and not ex.services_defaulted:
+            ex.services_partial = _services_cue_partial(
+                text_low, len(ex.services)
+            )
         ex.city = _extract_city(text, text_low)
         ex.hours = _extract_hours(text)
         candidates = find_phone_candidates(text)
