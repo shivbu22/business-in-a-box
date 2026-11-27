@@ -1,0 +1,6 @@
+# Core package (extraction + generation + CLI) uses Python stdlib only.
+# These are needed only for the FastAPI app (api.py) and the test suite.
+fastapi
+uvicorn
+pytest
+httpx

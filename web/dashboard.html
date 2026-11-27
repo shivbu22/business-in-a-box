@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business-in-a-Box — Generator Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --ink: #171713;
+    --muted: #6E6A5E;
+    --line: #E4E2D8;
+    --accent: #B45309;
+    --accent-ink: #FFFFFF;
+    --surface: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Instrument Sans", -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 80px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 10px;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px;
+  }
+  .lede { color: var(--muted); max-width: 560px; margin: 0; }
+  .label {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 10px;
+  }
+  section { margin-top: 44px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 24px;
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .panel-head .label { margin: 0; }
+  textarea {
+    width: 100%; min-height: 168px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px 18px; font: inherit; font-size: 1.05rem; line-height: 1.6;
+    color: var(--ink); background: var(--bg); outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: .9rem; margin: 10px 2px 0; }
+  .overrides {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px; margin-top: 22px;
+  }
+  .field label {
+    display: block; font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%; border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 16px; font: inherit; font-size: .95rem;
+    background: var(--bg); color: var(--ink); outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .actions { margin-top: 26px; display: flex; align-items: center; gap: 16px; }
+  .btn-primary {
+    border: 0; cursor: pointer; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font: inherit; font-weight: 600; font-size: 1.05rem;
+    padding: 15px 36px;
+  }
+  .btn-primary:hover { background: #9A4708; }
+  .btn-primary:disabled { opacity: .55; cursor: wait; }
+  .btn-circle {
+    width: 40px; height: 40px; border-radius: 50%; flex: none;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--muted); cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; padding: 0;
+  }
+  .btn-circle:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-circle svg { width: 18px; height: 18px; display: block; }
+  .status { color: var(--muted); font-size: .95rem; margin: 0; }
+  .notice {
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 14px 18px; background: var(--surface);
+    margin-top: 22px; display: none;
+  }
+  .notice.show { display: block; }
+  .notice p { margin: 0; }
+  #results { display: none; }
+  #results.show { display: block; }
+  dl.facts {
+    display: grid; grid-template-columns: 130px 1fr; row-gap: 8px;
+    margin: 0; font-size: .98rem;
+  }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+  ul.files, ul.questions { list-style: none; padding: 0; margin: 0; }
+  ul.files li {
+    padding: 12px 0; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  ul.files li:first-child { border-top: 0; padding-top: 2px; }
+  ul.files .fname { font-weight: 600; }
+  ul.files .fpath {
+    color: var(--muted); font-size: .88rem; word-break: break-all;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  ul.files .fdesc { color: var(--muted); font-size: .92rem; width: 100%; }
+  ul.questions li { padding: 7px 0 7px 20px; position: relative; }
+  ul.questions li::before {
+    content: ""; position: absolute; left: 2px; top: 15px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+  .config {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9rem;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 18px; margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  footer {
+    margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Business-in-a-Box</p>
+    <h1>Generator studio</h1>
+    <p class="lede">Paste the transcript of a WhatsApp voice note about a
+    business — Hindi, Hinglish or English — and get back a receptionist
+    config, a website and a token queue, ready to use.</p>
+  </header>
+
+  <section>
+    <div class="panel">
+      <div class="panel-head">
+        <p class="label">The brief</p>
+        <button class="btn-circle" id="resetBtn" type="button"
+                title="Restore the sample brief" aria-label="Restore the sample brief">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+          </svg>
+        </button>
+      </div>
+      <textarea id="transcript" spellcheck="false"></textarea>
+      <p class="hint">A sample brief is loaded — press Generate kit to see the
+      full flow, then replace it with a real one.</p>
+
+      <div class="overrides">
+        <div class="field">
+          <label for="f-name">Name override</label>
+          <input id="f-name" type="text" placeholder="Leave blank to extract">
+        </div>
+        <div class="field">
+          <label for="f-type">Type override</label>
+          <select id="f-type">
+            <option value="">Extract from brief</option>
+            <option value="clinic">Clinic</option>
+            <option value="salon">Salon</option>
+            <option value="gym">Gym</option>
+            <option value="kirana">Kirana store</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="other">Other local business</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-city">City override</label>
+          <input id="f-city" type="text" placeholder="Leave blank to extract">
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone override</label>
+          <input id="f-phone" type="tel" placeholder="10-digit mobile">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="generateBtn" type="button">Generate kit</button>
+        <p class="status" id="status"></p>
+      </div>
+      <div class="notice" id="notice"><p id="noticeText"></p></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <p class="label">Result</p>
+    <div class="grid2">
+      <div class="panel">
+        <p class="label">Extracted facts</p>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="panel">
+        <p class="label">business.json — receptionist config</p>
+        <p class="config" id="configSummary"></p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <p class="label">Generated files</p>
+      <ul class="files" id="files"></ul>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <p class="label">Clarifications needed</p>
+      <ul class="questions" id="questions"></ul>
+      <p id="noQuestions" style="margin:0; display:none">None — the brief was complete.</p>
+    </div>
+  </section>
+
+  <footer>
+    Business-in-a-Box runs offline and deterministically — the same brief
+    always produces the same kit. Missing details are asked about, never invented.
+  </footer>
+
+</div>
+<script>
+  const SAMPLE = "Meri kirana dukaan ka naam Gupta General Store hai, ye Delhi mein hai. " +
+    "Hum groceries, dairy aur snacks bechte hain. " +
+    "Mera number +91 99999 99999 hai. " +
+    "Subah 8 baje se raat 10 baje tak khuli rehti hai.";
+
+  const $ = (id) => document.getElementById(id);
+  const transcriptEl = $("transcript");
+  transcriptEl.value = SAMPLE;
+
+  $("resetBtn").addEventListener("click", () => {
+    transcriptEl.value = SAMPLE;
+    ["f-name", "f-city", "f-phone"].forEach((id) => { $(id).value = ""; });
+    $("f-type").value = "";
+    transcriptEl.focus();
+  });
+
+  function showNotice(text) {
+    $("noticeText").textContent = text;
+    $("notice").classList.add("show");
+  }
+  function hideNotice() { $("notice").classList.remove("show"); }
+
+  function factRow(dt, dd) {
+    const t = document.createElement("dt"); t.textContent = dt;
+    const d = document.createElement("dd"); d.textContent = dd || "—";
+    return [t, d];
+  }
+
+  function fileRow(name, desc, path) {
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "fname"; n.textContent = name;
+    const p = document.createElement("span"); p.className = "fpath"; p.textContent = path || "";
+    const d = document.createElement("span"); d.className = "fdesc"; d.textContent = desc;
+    li.append(n, p, d);
+    return li;
+  }
+
+  function render(result) {
+    const b = result.business || {};
+    const facts = $("facts");
+    facts.replaceChildren(
+      ...factRow("Name", b.name),
+      ...factRow("Type", b.business_type),
+      ...factRow("City", b.city),
+      ...factRow("Phone", b.phone),
+      ...factRow("Hours", b.hours),
+      ...factRow("Language", b.language),
+      ...factRow("Services", (b.services || []).join(", ")),
+    );
+
+    const flags = result.flags || [];
+    const configLines = [
+      "name:        " + (b.name || "—"),
+      "services:    " + ((b.services || []).join(", ") || "—"),
+      "hours:       " + (b.hours || "—"),
+      "language:    " + (b.language || "—"),
+      "owner_phone: " + (b.phone || "—"),
+    ];
+    if (flags.includes("invalid_phone")) {
+      configLines.push("", "Flag: the phone in the brief was not a valid 10-digit");
+      configLines.push("number, so it was left out of business.json.");
+    }
+    if (flags.includes("services_defaulted")) {
+      configLines.push("", "Flag: services were not stated — a starter list");
+      configLines.push("for this business type was used.");
+    }
+    $("configSummary").textContent = configLines.join("\n");
+
+    const f = result.files || {};
+    $("files").replaceChildren(
+      fileRow("business.json", "Voice Receptionist v2 config — drop it in as BUSINESS_CONFIG.", f.business_json),
+      fileRow("website/index.html", "Single-page website with the business's real details.", f.website),
+      fileRow("queue.json + queue.html", "ScanQ-style token queue — services become token categories.", (f.queue_json || "") + "  ·  " + (f.queue_html || "")),
+      fileRow("summary.md", "What was generated, extracted and still missing.", f.summary),
+    );
+
+    const qs = result.clarifications || [];
+    $("questions").replaceChildren(...qs.map((q) => {
+      const li = document.createElement("li"); li.textContent = q; return li;
+    }));
+    $("noQuestions").style.display = qs.length ? "none" : "block";
+
+    $("results").classList.add("show");
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("generateBtn").addEventListener("click", async () => {
+    hideNotice();
+    const btn = $("generateBtn");
+    const payload = { transcript: transcriptEl.value };
+    const name = $("f-name").value.trim();
+    const type = $("f-type").value;
+    const city = $("f-city").value.trim();
+    const phone = $("f-phone").value.trim();
+    if (name) payload.name = name;
+    if (type) payload.business_type = type;
+    if (city) payload.city = city;
+    if (phone) payload.phone = phone;
+
+    btn.disabled = true;
+    $("status").textContent = "Generating…";
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.ok !== true) {
+        const detail = (data && (data.detail || data.error)) || ("HTTP " + res.status);
+        showNotice(detail === "empty_transcript"
+          ? "The brief is empty — paste a voice-note transcript first."
+          : "Generation failed: " + detail);
+        $("status").textContent = "";
+        return;
+      }
+      render(data);
+      $("status").textContent = "Kit generated.";
+    } catch (err) {
+      showNotice("Could not reach the generator API. Is the server running?");
+      $("status").textContent = "";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
