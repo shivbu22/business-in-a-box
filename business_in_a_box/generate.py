@@ -96,6 +96,12 @@ def clarification_questions(ex: Extraction) -> list[str]:
             "Which services should be listed? (A starter list was used — "
             "please confirm it.)"
         )
+    elif getattr(ex, "services_partial", False) and ex.services:
+        qs.append(
+            "I could only confirm these services: "
+            + ", ".join(ex.services)
+            + " — tell me the rest (did I miss any services you offer?)"
+        )
     return qs
 
 
@@ -298,6 +304,11 @@ def build_summary_md(ex: Extraction, files: dict, questions: list[str]) -> str:
         lines.append(
             "  (starter list for this business type — not stated in the brief)"
         )
+    if getattr(ex, "services_partial", False) and ex.services:
+        lines.append(
+            "  (services list may be incomplete — only the services above "
+            "could be confirmed from the brief)"
+        )
     if ex.phone_invalid:
         lines += [
             "",
@@ -393,6 +404,7 @@ def generate_kit(transcript: str, out_dir: str, overrides: dict | None = None,
         "files": files,
         "missing": ex.missing,
         "flags": (["invalid_phone"] if ex.phone_invalid else [])
-        + (["services_defaulted"] if ex.services_defaulted else []),
+        + (["services_defaulted"] if ex.services_defaulted else [])
+        + (["services_partial"] if getattr(ex, "services_partial", False) else []),
         "clarifications": questions,
     }
