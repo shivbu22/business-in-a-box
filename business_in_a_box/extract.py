@@ -322,7 +322,10 @@ def _extract_services(text_low: str, business_type: str) -> tuple[list, bool]:
                 found.append(canonical)
     if found:
         return found, False
-    return list(DEFAULT_SERVICES.get(business_type, [])), True
+    defaults = list(DEFAULT_SERVICES.get(business_type, []))
+    # Only claim "defaulted" when a starter list was actually used;
+    # unknown / "other" types have no starter list (empty, not defaulted).
+    return defaults, bool(defaults)
 
 
 def _extract_city(text: str, text_low: str) -> str:

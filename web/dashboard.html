@@ -3,226 +3,371 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Business-in-a-Box — Generator Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Business-in-a-Box — Print Shop Job Ticket</title>
 <style>
   :root {
-    --bg: #FAFAF7;
-    --ink: #171713;
-    --muted: #6E6A5E;
-    --line: #E4E2D8;
-    --accent: #B45309;
-    --accent-ink: #FFFFFF;
-    --surface: #FFFFFF;
+    --paper: #f2ead8;
+    --paper-deep: #e9dfc9;
+    --sheet: #faf5e9;
+    --ink: #1c1913;
+    --ink-soft: #57503f;
+    --rule: #c9bc9c;
+    --stamp: #c03318;
+    --stamp-ink: #a82c14;
+    --mono: ui-monospace, "DejaVu Sans Mono", "SF Mono", Menlo, Consolas, monospace;
+    --cond: "Noto Sans Display", "Noto Sans SemiCondensed", "Arial Narrow",
+            "Liberation Sans Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Instrument Sans", -apple-system, "Segoe UI", sans-serif;
-    font-size: 16px; line-height: 1.55;
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--body); font-size: 16px; line-height: 1.55;
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0 27px, rgba(28,25,19,.028) 27px 28px);
   }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 80px; }
-  .eyebrow {
-    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
-    color: var(--accent); font-weight: 600; margin: 0 0 10px;
+
+  /* ---------- press sheet frame ---------- */
+  .wrap { max-width: 920px; margin: 0 auto; padding: 34px 22px 70px; position: relative; }
+  .regmark { position: absolute; width: 22px; height: 22px; opacity: .55; pointer-events: none; }
+  .regmark svg { display: block; width: 100%; height: 100%; }
+  .rm-tl { top: 10px; left: 2px; } .rm-tr { top: 10px; right: 2px; }
+  .rm-bl { bottom: 10px; left: 2px; } .rm-br { bottom: 10px; right: 2px; }
+
+  .cutline {
+    display: flex; align-items: center; gap: 12px; margin: 30px 0 0;
+    color: var(--ink-soft);
   }
+  .cutline::before, .cutline::after {
+    content: ""; flex: 1; border-top: 2px dashed var(--rule);
+  }
+  .cutline span {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em;
+    text-transform: uppercase; white-space: nowrap;
+  }
+
+  /* ---------- job ticket header ---------- */
+  .ticket-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 18px; border-bottom: 3px double var(--ink); padding-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .shop-name {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .26em;
+    text-transform: uppercase; margin: 0 0 6px;
+  }
+  .shop-name b { color: var(--stamp-ink); font-weight: 700; }
   h1 {
-    font-family: "Fraunces", Georgia, serif; font-weight: 600;
-    font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px;
+    font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(2.5rem, 6.5vw, 4rem); line-height: .94;
+    letter-spacing: .005em; margin: 0;
   }
-  .lede { color: var(--muted); max-width: 560px; margin: 0; }
+  h1 .thin { font-weight: 400; }
+  .job-meta {
+    font-family: var(--mono); font-size: 12px; line-height: 1.9;
+    text-align: right; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-soft); margin: 4px 0 0;
+  }
+  .job-meta b { color: var(--ink); font-weight: 700; }
+  .lede { max-width: 600px; margin: 16px 0 0; font-size: 1.02rem; }
+  .lede b { font-weight: 700; }
+
+  /* ---------- labels ---------- */
   .label {
-    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--muted); font-weight: 600; margin: 0 0 10px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--ink-soft); margin: 0 0 10px;
+    font-weight: 700;
   }
-  section { margin-top: 44px; }
-  .panel {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 20px; padding: 24px;
+  .label .no { color: var(--stamp-ink); }
+
+  section { margin-top: 34px; }
+
+  /* ---------- job card (the form) ---------- */
+  .jobcard {
+    background: var(--sheet); border: 1.5px solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(28,25,19,.16);
+    padding: 26px 28px 28px; position: relative;
   }
-  .panel-head {
+  .jobcard::before { /* punched holes, left rail */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 10px; width: 0;
+    border-left: 2px dashed var(--rule);
+  }
+  .card-head {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px; padding-left: 14px;
   }
-  .panel-head .label { margin: 0; }
+  .card-head .label { margin: 0; }
+  .btn-reset {
+    min-width: 44px; min-height: 44px; border: 1.5px solid var(--ink);
+    background: var(--sheet); color: var(--ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    gap: 7px;
+  }
+  .btn-reset:hover { background: var(--paper-deep); }
+  .btn-reset:active { transform: scale(.97); }
+  .btn-reset svg { width: 15px; height: 15px; display: block; }
+  .form-body { padding-left: 14px; }
   textarea {
     width: 100%; min-height: 168px; resize: vertical;
-    border: 1px solid var(--line); border-radius: 16px;
-    padding: 16px 18px; font: inherit; font-size: 1.05rem; line-height: 1.6;
-    color: var(--ink); background: var(--bg); outline: none;
+    border: 1.5px solid var(--ink); border-radius: 0;
+    padding: 14px 16px; font-family: var(--mono); font-size: .98rem; line-height: 1.65;
+    color: var(--ink); background: #fffdf6; outline: none;
   }
-  textarea:focus { border-color: var(--accent); }
-  .hint { color: var(--muted); font-size: .9rem; margin: 10px 2px 0; }
+  textarea:focus { box-shadow: 4px 4px 0 rgba(192,51,24,.35); }
+  .hint { color: var(--ink-soft); font-size: .88rem; margin: 10px 2px 0; font-family: var(--mono); }
   .overrides {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 14px; margin-top: 22px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px 22px; margin-top: 24px;
   }
   .field label {
-    display: block; font-size: 12px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--muted); font-weight: 600;
-    margin-bottom: 6px;
+    display: block; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft);
+    font-weight: 700; margin-bottom: 2px;
   }
   .field input, .field select {
-    width: 100%; border: 1px solid var(--line); border-radius: 999px;
-    padding: 10px 16px; font: inherit; font-size: .95rem;
-    background: var(--bg); color: var(--ink); outline: none;
+    width: 100%; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0;
+    padding: 9px 2px; font: inherit; font-size: .98rem;
+    background: transparent; color: var(--ink); outline: none; min-height: 44px;
   }
-  .field input:focus, .field select:focus { border-color: var(--accent); }
-  .actions { margin-top: 26px; display: flex; align-items: center; gap: 16px; }
-  .btn-primary {
-    border: 0; cursor: pointer; border-radius: 999px;
-    background: var(--accent); color: var(--accent-ink);
-    font: inherit; font-weight: 600; font-size: 1.05rem;
-    padding: 15px 36px;
+  .field input:focus, .field select:focus { border-bottom-color: var(--stamp); background: rgba(192,51,24,.045); }
+  .field input::placeholder { color: #a3977d; font-size: .9rem; }
+  .actions { margin-top: 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .btn-press {
+    border: 2px solid var(--ink); cursor: pointer; border-radius: 0;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+    letter-spacing: .12em; font-size: 1.12rem; padding: 0 34px; min-height: 56px;
+    box-shadow: 5px 5px 0 rgba(28,25,19,.3);
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out, background 120ms;
   }
-  .btn-primary:hover { background: #9A4708; }
-  .btn-primary:disabled { opacity: .55; cursor: wait; }
-  .btn-circle {
-    width: 40px; height: 40px; border-radius: 50%; flex: none;
-    border: 1px solid var(--line); background: var(--surface);
-    color: var(--muted); cursor: pointer; display: inline-flex;
-    align-items: center; justify-content: center; padding: 0;
-  }
-  .btn-circle:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-circle svg { width: 18px; height: 18px; display: block; }
-  .status { color: var(--muted); font-size: .95rem; margin: 0; }
+  .btn-press:hover { background: #000; }
+  .btn-press:active { transform: translate(3px, 3px) scale(.99); box-shadow: 2px 2px 0 rgba(28,25,19,.3); }
+  .btn-press:disabled { opacity: .55; cursor: wait; transform: none; }
+  .status { font-family: var(--mono); font-size: .9rem; color: var(--ink-soft); margin: 0; text-transform: uppercase; letter-spacing: .1em; }
+
+  /* ---------- correction slip (errors) ---------- */
   .notice {
-    border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 12px; padding: 14px 18px; background: var(--surface);
-    margin-top: 22px; display: none;
+    border: 2px dashed var(--stamp); background: rgba(192,51,24,.05);
+    padding: 14px 18px; margin-top: 22px; display: none; margin-left: 14px;
   }
   .notice.show { display: block; }
+  .notice .slip-tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--stamp-ink); font-weight: 700; display: block; margin-bottom: 4px;
+  }
   .notice p { margin: 0; }
+
+  /* ---------- result sheets (primary move: /animated-gallery) ---------- */
   #results { display: none; }
   #results.show { display: block; }
-  dl.facts {
-    display: grid; grid-template-columns: 130px 1fr; row-gap: 8px;
-    margin: 0; font-size: .98rem;
+  .results-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
   }
-  dl.facts dt { color: var(--muted); }
-  dl.facts dd { margin: 0; }
+  .stamp {
+    font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+    color: var(--stamp); border: 3px solid var(--stamp); border-radius: 4px;
+    padding: 6px 16px 4px; font-size: 1.35rem; letter-spacing: .14em;
+    transform: rotate(-6deg); opacity: 0; mix-blend-mode: multiply;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.92 0.08'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.92 0.08'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 120px 60px; -webkit-mask-size: 120px 60px;
+  }
+  #results.show .stamp { animation: stamp-in 220ms cubic-bezier(.2,1.4,.4,1) 480ms forwards; }
+  @keyframes stamp-in {
+    0% { opacity: 0; transform: rotate(-6deg) scale(1.7); }
+    60% { opacity: 1; transform: rotate(-6deg) scale(.94); }
+    100% { opacity: .92; transform: rotate(-6deg) scale(1); }
+  }
+  .sheet {
+    background: var(--sheet); border: 1.5px solid var(--ink);
+    box-shadow: 5px 5px 0 rgba(28,25,19,.13);
+    padding: 22px 26px; margin-top: 20px; position: relative;
+  }
+  #results.show .sheet { animation: sheet-in 380ms cubic-bezier(.22,.9,.3,1) both; }
+  #results.show .sheet:nth-of-type(1) { animation-delay: 60ms; }
+  #results.show .sheet:nth-of-type(2) { animation-delay: 170ms; }
+  #results.show .sheet:nth-of-type(3) { animation-delay: 280ms; }
+  #results.show .sheet:nth-of-type(4) { animation-delay: 390ms; }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sheet .perf {
+    border-top: 2px dashed var(--rule); margin: 0 -26px 16px; height: 0;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid2 .sheet { margin-top: 20px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .job-meta { text-align: left; } }
+
+  dl.facts { margin: 0; font-size: .97rem; }
+  dl.facts .row {
+    display: grid; grid-template-columns: 108px 1fr; gap: 12px;
+    padding: 7px 0; border-bottom: 1px dotted var(--rule);
+  }
+  dl.facts .row:last-child { border-bottom: 0; }
+  dl.facts dt {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--ink-soft); padding-top: 3px; margin: 0;
+  }
+  dl.facts dd { margin: 0; font-weight: 600; }
+  .config {
+    font-family: var(--mono); font-size: .88rem; line-height: 1.7;
+    background: #fffdf6; border: 1.5px solid var(--ink);
+    padding: 14px 16px; margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
   ul.files, ul.questions { list-style: none; padding: 0; margin: 0; }
   ul.files li {
-    padding: 12px 0; border-top: 1px solid var(--line);
-    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 13px 0; border-top: 1px dotted var(--rule);
+    display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+    align-items: baseline;
   }
   ul.files li:first-child { border-top: 0; padding-top: 2px; }
-  ul.files .fname { font-weight: 600; }
+  ul.files .fnum { font-family: var(--mono); color: var(--stamp-ink); font-weight: 700; font-size: .85rem; }
+  ul.files .fname { font-weight: 700; font-family: var(--mono); font-size: .95rem; }
   ul.files .fpath {
-    color: var(--muted); font-size: .88rem; word-break: break-all;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--ink-soft); font-size: .84rem; word-break: break-all;
+    font-family: var(--mono); text-align: right;
   }
-  ul.files .fdesc { color: var(--muted); font-size: .92rem; width: 100%; }
-  ul.questions li { padding: 7px 0 7px 20px; position: relative; }
+  ul.files .fdesc { color: var(--ink-soft); font-size: .92rem; width: 100%; }
+  ul.questions li { padding: 7px 0 7px 26px; position: relative; border-bottom: 1px dotted var(--rule); }
+  ul.questions li:last-child { border-bottom: 0; }
   ul.questions li::before {
-    content: ""; position: absolute; left: 2px; top: 15px;
-    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    content: "?"; position: absolute; left: 0; top: 7px;
+    font-family: var(--mono); font-weight: 700; color: var(--stamp-ink);
   }
-  .config {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9rem;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
-    padding: 14px 18px; margin: 0; white-space: pre-wrap; word-break: break-word;
-  }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+
   footer {
-    margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line);
-    color: var(--muted); font-size: .9rem;
+    margin-top: 54px; padding-top: 16px; border-top: 3px double var(--ink);
+    color: var(--ink-soft); font-size: .88rem; font-family: var(--mono);
+    display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #results.show .sheet, #results.show .stamp { animation: none; opacity: 1; }
+    .stamp { opacity: .92; }
+    .btn-press, .btn-reset { transition: none; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <span class="regmark rm-tl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1913" stroke-width="1.4"><circle cx="12" cy="12" r="6"/><path d="M12 1v22M1 12h22"/></svg></span>
+  <span class="regmark rm-tr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1913" stroke-width="1.4"><circle cx="12" cy="12" r="6"/><path d="M12 1v22M1 12h22"/></svg></span>
+  <span class="regmark rm-bl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1913" stroke-width="1.4"><circle cx="12" cy="12" r="6"/><path d="M12 1v22M1 12h22"/></svg></span>
+  <span class="regmark rm-br" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1913" stroke-width="1.4"><circle cx="12" cy="12" r="6"/><path d="M12 1v22M1 12h22"/></svg></span>
 
   <header>
-    <p class="eyebrow">Business-in-a-Box</p>
-    <h1>Generator studio</h1>
-    <p class="lede">Paste the transcript of a WhatsApp voice note about a
-    business — Hindi, Hinglish or English — and get back a receptionist
-    config, a website and a token queue, ready to use.</p>
+    <div class="ticket-top">
+      <div>
+        <p class="shop-name">Business-in-a-Box <b>·</b> Print &amp; Kit Works</p>
+        <h1>One brief in.<br><span class="thin">Full business kit out.</span></h1>
+      </div>
+      <p class="job-meta">
+        Job no. <b>BIB-0001</b><br>
+        Run <b>Offline · Same every time</b><br>
+        Stock <b>Paper, ink, one red stamp</b>
+      </p>
+    </div>
+    <p class="lede">Fill in the job card with the transcript of a WhatsApp voice
+    note about a business — <b>Hindi, Hinglish or English</b> — and the press
+    turns it into a receptionist config, a website and a token queue, cut and
+    ready to hand over.</p>
   </header>
 
+  <div class="cutline" aria-hidden="true"><span>Job card — fill below the line</span></div>
+
   <section>
-    <div class="panel">
-      <div class="panel-head">
-        <p class="label">The brief</p>
-        <button class="btn-circle" id="resetBtn" type="button"
-                title="Restore the sample brief" aria-label="Restore the sample brief">
+    <div class="jobcard">
+      <div class="card-head">
+        <p class="label"><span class="no">Form 01 /</span> The brief</p>
+        <button class="btn-reset" id="resetBtn" type="button" title="Restore the sample brief" aria-label="Restore the sample brief">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
           </svg>
+          Sample
         </button>
       </div>
-      <textarea id="transcript" spellcheck="false"></textarea>
-      <p class="hint">A sample brief is loaded — press Generate kit to see the
-      full flow, then replace it with a real one.</p>
+      <div class="form-body">
+        <textarea id="transcript" spellcheck="false" aria-label="Voice-note transcript"></textarea>
+        <p class="hint">A sample job is already on the card — press PRINT THE KIT to run it through, then swap in a real brief.</p>
 
-      <div class="overrides">
-        <div class="field">
-          <label for="f-name">Name override</label>
-          <input id="f-name" type="text" placeholder="Leave blank to extract">
+        <div class="overrides">
+          <div class="field">
+            <label for="f-name">Name override</label>
+            <input id="f-name" type="text" placeholder="Leave blank to extract">
+          </div>
+          <div class="field">
+            <label for="f-type">Type override</label>
+            <select id="f-type">
+              <option value="">Extract from brief</option>
+              <option value="clinic">Clinic</option>
+              <option value="salon">Salon</option>
+              <option value="gym">Gym</option>
+              <option value="kirana">Kirana store</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="other">Other local business</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-city">City override</label>
+            <input id="f-city" type="text" placeholder="Leave blank to extract">
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone override</label>
+            <input id="f-phone" type="tel" placeholder="10-digit mobile">
+          </div>
         </div>
-        <div class="field">
-          <label for="f-type">Type override</label>
-          <select id="f-type">
-            <option value="">Extract from brief</option>
-            <option value="clinic">Clinic</option>
-            <option value="salon">Salon</option>
-            <option value="gym">Gym</option>
-            <option value="kirana">Kirana store</option>
-            <option value="restaurant">Restaurant</option>
-            <option value="other">Other local business</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-city">City override</label>
-          <input id="f-city" type="text" placeholder="Leave blank to extract">
-        </div>
-        <div class="field">
-          <label for="f-phone">Phone override</label>
-          <input id="f-phone" type="tel" placeholder="10-digit mobile">
-        </div>
-      </div>
 
-      <div class="actions">
-        <button class="btn-primary" id="generateBtn" type="button">Generate kit</button>
-        <p class="status" id="status"></p>
+        <div class="actions">
+          <button class="btn-press" id="generateBtn" type="button">Print the kit</button>
+          <p class="status" id="status"></p>
+        </div>
+        <div class="notice" id="notice"><span class="slip-tag">Correction slip</span><p id="noticeText"></p></div>
       </div>
-      <div class="notice" id="notice"><p id="noticeText"></p></div>
     </div>
   </section>
 
   <section id="results">
-    <p class="label">Result</p>
+    <div class="results-head">
+      <p class="label" style="margin:0"><span class="no">Output /</span> Off the press</p>
+      <div class="stamp" aria-hidden="true">Kit ready</div>
+    </div>
     <div class="grid2">
-      <div class="panel">
-        <p class="label">Extracted facts</p>
+      <div class="sheet">
+        <div class="perf" aria-hidden="true"></div>
+        <p class="label">Sheet 1 — Extracted facts, as read from the brief</p>
         <dl class="facts" id="facts"></dl>
       </div>
-      <div class="panel">
-        <p class="label">business.json — receptionist config</p>
+      <div class="sheet">
+        <div class="perf" aria-hidden="true"></div>
+        <p class="label">Sheet 2 — business.json, receptionist config</p>
         <p class="config" id="configSummary"></p>
       </div>
     </div>
 
-    <div class="panel" style="margin-top:22px">
-      <p class="label">Generated files</p>
+    <div class="sheet">
+      <div class="perf" aria-hidden="true"></div>
+      <p class="label">Sheet 3 — Packing list, files in this kit</p>
       <ul class="files" id="files"></ul>
     </div>
 
-    <div class="panel" style="margin-top:22px">
-      <p class="label">Clarifications needed</p>
+    <div class="sheet">
+      <div class="perf" aria-hidden="true"></div>
+      <p class="label">Sheet 4 — Queries before delivery</p>
       <ul class="questions" id="questions"></ul>
-      <p id="noQuestions" style="margin:0; display:none">None — the brief was complete.</p>
+      <p id="noQuestions" style="margin:0; display:none">None — the brief was complete, nothing left to ask.</p>
     </div>
   </section>
 
+  <div class="cutline" aria-hidden="true"><span>End of job — tear here</span></div>
+
   <footer>
-    Business-in-a-Box runs offline and deterministically — the same brief
-    always produces the same kit. Missing details are asked about, never invented.
+    <span>Missing details are asked about, never invented.</span>
+    <span>Form BIB-01 · Rev. print-shop</span>
   </footer>
 
 </div>
@@ -255,14 +400,21 @@
   function hideNotice() { $("notice").classList.remove("show"); }
 
   function factRow(dt, dd) {
+    const row = document.createElement("div"); row.className = "row";
     const t = document.createElement("dt"); t.textContent = dt;
     const d = document.createElement("dd"); d.textContent = dd || "—";
-    return [t, d];
+    row.append(t, d);
+    return [row];
   }
 
+  let fileCount = 0;
   function fileRow(name, desc, path) {
+    fileCount += 1;
     const li = document.createElement("li");
-    const n = document.createElement("span"); n.className = "fname"; n.textContent = name;
+    const n = document.createElement("span"); n.className = "fname";
+    const num = document.createElement("span"); num.className = "fnum";
+    num.textContent = String(fileCount).padStart(2, "0") + "  ";
+    n.append(num, document.createTextNode(name));
     const p = document.createElement("span"); p.className = "fpath"; p.textContent = path || "";
     const d = document.createElement("span"); d.className = "fdesc"; d.textContent = desc;
     li.append(n, p, d);
@@ -304,6 +456,7 @@
     }
     $("configSummary").textContent = configLines.join("\n");
 
+    fileCount = 0;
     const f = result.files || {};
     $("files").replaceChildren(
       fileRow("business.json", "Voice Receptionist v2 config — drop it in as BUSINESS_CONFIG.", f.business_json),
@@ -336,7 +489,7 @@
     if (phone) payload.phone = phone;
 
     btn.disabled = true;
-    $("status").textContent = "Generating…";
+    $("status").textContent = "On press…";
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
@@ -364,7 +517,7 @@
         return;
       }
       render(data);
-      $("status").textContent = "Kit generated.";
+      $("status").textContent = "Kit printed — see below.";
     } catch (err) {
       hideResults();
       showNotice("Could not reach the generator API. Is the server running?");

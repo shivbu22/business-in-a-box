@@ -16,7 +16,7 @@ import json
 import os
 import re
 
-from .extract import TYPE_LABELS, Extraction, RuleBasedExtractor
+from .extract import DEFAULT_SERVICES, TYPE_LABELS, Extraction, RuleBasedExtractor
 from .phone import normalize_phone
 
 # Distinct look per business type: solid palette + layout accent.
@@ -96,6 +96,8 @@ def clarification_questions(ex: Extraction) -> list[str]:
             "Which services should be listed? (A starter list was used — "
             "please confirm it.)"
         )
+    elif not ex.services:
+        qs.append("Which services should be listed?")
     elif getattr(ex, "services_partial", False) and ex.services:
         qs.append(
             "I could only confirm these services: "
@@ -334,7 +336,18 @@ def apply_overrides(ex: Extraction, overrides: dict | None) -> Extraction:
     if overrides.get("name"):
         ex.name = str(overrides["name"]).strip()
     if overrides.get("business_type"):
-        ex.business_type = str(overrides["business_type"]).strip().lower()
+        new_type = str(overrides["business_type"]).strip().lower()
+        if new_type != ex.business_type:
+            ex.business_type = new_type
+            # If no real services were extracted (the list is a starter
+            # list for the old type, or empty), re-derive the starter
+            # list for the overridden type. An explicit services
+            # override in the same call is applied below and wins.
+            if (ex.services_defaulted or not ex.services) and not overrides.get("services"):
+                defaults = list(DEFAULT_SERVICES.get(new_type, []))
+                ex.services = defaults
+                ex.services_defaulted = bool(defaults)
+                ex.services_partial = False
     if overrides.get("city"):
         ex.city = str(overrides["city"]).strip()
     if overrides.get("hours"):
