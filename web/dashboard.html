@@ -21,6 +21,10 @@
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
+  ::selection { background: rgba(192,51,24,.28); }
+  :focus-visible {
+    outline: 2px solid var(--stamp); outline-offset: 3px;
+  }
   body {
     margin: 0; background: var(--paper); color: var(--ink);
     font-family: var(--body); font-size: 16px; line-height: 1.55;
@@ -45,14 +49,16 @@
   .cutline span {
     font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em;
     text-transform: uppercase; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 8px;
   }
+  .cutline svg { width: 14px; height: 14px; flex: 0 0 auto; opacity: .75; }
 
   /* ---------- job ticket header ---------- */
   .ticket-top {
     display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 18px; border-bottom: 3px double var(--ink); padding-bottom: 14px;
-    flex-wrap: wrap;
+    gap: 18px 28px; border-bottom: 3px double var(--ink); padding-bottom: 14px;
   }
+  .ticket-top > div { flex: 1 1 auto; min-width: 0; }
   .shop-name {
     font-family: var(--mono); font-size: 11px; letter-spacing: .26em;
     text-transform: uppercase; margin: 0 0 6px;
@@ -65,9 +71,9 @@
   }
   h1 .thin { font-weight: 400; }
   .job-meta {
-    font-family: var(--mono); font-size: 12px; line-height: 1.9;
+    flex: 0 0 auto; font-family: var(--mono); font-size: 12px; line-height: 1.9;
     text-align: right; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--ink-soft); margin: 4px 0 0;
+    color: var(--ink-soft); margin: 6px 0 0; white-space: nowrap;
   }
   .job-meta b { color: var(--ink); font-weight: 700; }
   .lede { max-width: 600px; margin: 16px 0 0; font-size: 1.02rem; }
@@ -95,9 +101,9 @@
   }
   .card-head {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; padding-left: 14px;
+    margin-bottom: 12px; padding-left: 14px; gap: 12px;
   }
-  .card-head .label { margin: 0; }
+  .card-head .label { margin: 0; white-space: nowrap; }
   .btn-reset {
     min-width: 44px; min-height: 44px; border: 1.5px solid var(--ink);
     background: var(--sheet); color: var(--ink); cursor: pointer;
@@ -109,13 +115,18 @@
   .btn-reset:active { transform: scale(.97); }
   .btn-reset svg { width: 15px; height: 15px; display: block; }
   .form-body { padding-left: 14px; }
+  .ta-label {
+    display: block; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft);
+    font-weight: 700; margin-bottom: 6px;
+  }
   textarea {
     width: 100%; min-height: 168px; resize: vertical;
     border: 1.5px solid var(--ink); border-radius: 0;
-    padding: 14px 16px; font-family: var(--mono); font-size: .98rem; line-height: 1.65;
+    padding: 14px 16px; font-family: var(--mono); font-size: 1rem; line-height: 1.65;
     color: var(--ink); background: #fffdf6; outline: none;
   }
-  textarea:focus { box-shadow: 4px 4px 0 rgba(192,51,24,.35); }
+  textarea:focus { box-shadow: 4px 4px 0 rgba(192,51,24,.35); border-color: var(--stamp-ink); }
   .hint { color: var(--ink-soft); font-size: .88rem; margin: 10px 2px 0; font-family: var(--mono); }
   .overrides {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -132,7 +143,7 @@
     background: transparent; color: var(--ink); outline: none; min-height: 44px;
   }
   .field input:focus, .field select:focus { border-bottom-color: var(--stamp); background: rgba(192,51,24,.045); }
-  .field input::placeholder { color: #a3977d; font-size: .9rem; }
+  .field input::placeholder { color: #7d7261; font-size: .9rem; }
   .actions { margin-top: 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   .btn-press {
     border: 2px solid var(--ink); cursor: pointer; border-radius: 0;
@@ -145,6 +156,17 @@
   .btn-press:hover { background: #000; }
   .btn-press:active { transform: translate(3px, 3px) scale(.99); box-shadow: 2px 2px 0 rgba(28,25,19,.3); }
   .btn-press:disabled { opacity: .55; cursor: wait; transform: none; }
+  /* press bed bar — sweeps while a job is on the press */
+  .jobcard .pressbar {
+    height: 5px; margin: 20px 0 0; background: var(--paper-deep);
+    overflow: hidden; opacity: 0;
+  }
+  .jobcard.printing .pressbar { opacity: 1; }
+  .jobcard .pressbar i {
+    display: block; height: 100%; width: 38%; background: var(--ink);
+  }
+  .jobcard.printing .pressbar i { animation: pressbar 620ms ease-in-out infinite alternate; }
+  @keyframes pressbar { from { transform: translateX(-30%);} to { transform: translateX(230%);} }
   .status { font-family: var(--mono); font-size: .9rem; color: var(--ink-soft); margin: 0; text-transform: uppercase; letter-spacing: .1em; }
 
   /* ---------- correction slip (errors) ---------- */
@@ -175,7 +197,7 @@
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.92 0.08'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
     mask-size: 120px 60px; -webkit-mask-size: 120px 60px;
   }
-  #results.show .stamp { animation: stamp-in 220ms cubic-bezier(.2,1.4,.4,1) 480ms forwards; }
+  #results.show .stamp { animation: stamp-in 220ms cubic-bezier(.2,1.4,.4,1) 600ms forwards; }
   @keyframes stamp-in {
     0% { opacity: 0; transform: rotate(-6deg) scale(1.7); }
     60% { opacity: 1; transform: rotate(-6deg) scale(.94); }
@@ -186,11 +208,11 @@
     box-shadow: 5px 5px 0 rgba(28,25,19,.13);
     padding: 22px 26px; margin-top: 20px; position: relative;
   }
-  #results.show .sheet { animation: sheet-in 380ms cubic-bezier(.22,.9,.3,1) both; }
-  #results.show .sheet:nth-of-type(1) { animation-delay: 60ms; }
-  #results.show .sheet:nth-of-type(2) { animation-delay: 170ms; }
-  #results.show .sheet:nth-of-type(3) { animation-delay: 280ms; }
-  #results.show .sheet:nth-of-type(4) { animation-delay: 390ms; }
+  #results.show .sheet { animation: sheet-in 340ms cubic-bezier(.22,.9,.3,1) both; }
+  #results.show .sheet.d1 { animation-delay: 40ms; }
+  #results.show .sheet.d2 { animation-delay: 150ms; }
+  #results.show .sheet.d3 { animation-delay: 260ms; }
+  #results.show .sheet.d4 { animation-delay: 370ms; }
   @keyframes sheet-in {
     from { opacity: 0; transform: translateY(16px); }
     to { opacity: 1; transform: translateY(0); }
@@ -198,9 +220,42 @@
   .sheet .perf {
     border-top: 2px dashed var(--rule); margin: 0 -26px 16px; height: 0;
   }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
   .grid2 .sheet { margin-top: 20px; }
-  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .job-meta { text-align: left; } }
+
+  /* ---------- narrow stock (mobile) ---------- */
+  @media (max-width: 700px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .wrap { padding: 26px 14px 54px; }
+    .regmark { width: 18px; height: 18px; }
+    .rm-bl, .rm-br { display: none; }
+    .shop-name { font-size: 10.5px; letter-spacing: .17em; }
+    h1 { font-size: clamp(2.3rem, 11.5vw, 2.9rem); }
+    .ticket-top { flex-direction: column; gap: 10px; }
+    .job-meta {
+      text-align: left; white-space: normal; margin-top: 2px;
+      border-top: 1px dotted var(--rule); padding-top: 8px; width: 100%;
+    }
+    .lede { font-size: .99rem; margin-top: 13px; }
+    .cutline span { letter-spacing: .14em; font-size: 10px; }
+    section { margin-top: 26px; }
+    .jobcard { padding: 20px 16px 22px; box-shadow: 4px 4px 0 rgba(28,25,19,.16); }
+    .jobcard::before { left: 5px; }
+    .card-head, .form-body { padding-left: 8px; }
+    .notice { margin-left: 8px; }
+    textarea { min-height: 148px; padding: 12px 13px; }
+    .overrides { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
+    .actions { gap: 12px; margin-top: 24px; }
+    .btn-press { width: 100%; padding: 0 18px; }
+    .status { width: 100%; }
+    .sheet { padding: 18px 16px; box-shadow: 4px 4px 0 rgba(28,25,19,.13); }
+    .sheet .perf { margin: 0 -16px 14px; }
+    .stamp { font-size: 1.12rem; padding: 5px 12px 3px; }
+    dl.facts .row { grid-template-columns: 92px 1fr; gap: 10px; }
+    .config { font-size: .84rem; padding: 12px 13px; }
+    .config .crow { grid-template-columns: 12ch 1fr; }
+    footer { margin-top: 40px; }
+  }
 
   dl.facts { margin: 0; font-size: .97rem; }
   dl.facts .row {
@@ -214,10 +269,31 @@
   }
   dl.facts dd { margin: 0; font-weight: 600; }
   .config {
-    font-family: var(--mono); font-size: .88rem; line-height: 1.7;
+    font-family: var(--mono); font-size: .88rem; line-height: 1.55;
     background: #fffdf6; border: 1.5px solid var(--ink);
-    padding: 14px 16px; margin: 0; white-space: pre-wrap; word-break: break-word;
+    padding: 14px 16px; margin: 0;
   }
+  .config .crow {
+    display: grid; grid-template-columns: 13ch 1fr; gap: 4px 12px;
+    padding: 5px 0; border-bottom: 1px dotted var(--rule);
+  }
+  .config .crow:last-child { border-bottom: 0; }
+  .config .ck { color: var(--ink-soft); }
+  .config .cv { font-weight: 600; overflow-wrap: anywhere; }
+  .config .cflag {
+    margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--rule);
+    font-size: .84rem; line-height: 1.6;
+  }
+  .config .cflag b {
+    color: var(--stamp-ink); letter-spacing: .14em; font-size: .78rem;
+    text-transform: uppercase; display: block; margin-bottom: 2px;
+  }
+  #results { scroll-margin-top: 18px; }
+  .press-meta {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-soft); margin: 6px 0 0;
+  }
+  .sheet > .label { font-size: 10.5px; letter-spacing: .18em; line-height: 1.7; }
   ul.files, ul.questions { list-style: none; padding: 0; margin: 0; }
   ul.files li {
     padding: 13px 0; border-top: 1px dotted var(--rule);
@@ -249,6 +325,7 @@
     #results.show .sheet, #results.show .stamp { animation: none; opacity: 1; }
     .stamp { opacity: .92; }
     .btn-press, .btn-reset { transition: none; }
+    .jobcard.printing .pressbar i { animation: none; transform: none; width: 100%; }
   }
 </style>
 </head>
@@ -266,7 +343,7 @@
         <h1>One brief in.<br><span class="thin">Full business kit out.</span></h1>
       </div>
       <p class="job-meta">
-        Job no. <b>BIB-0001</b><br>
+        Job no. <b id="jobNo">BIB-0001</b><br>
         Run <b>Offline · Same every time</b><br>
         Stock <b>Paper, ink, one red stamp</b>
       </p>
@@ -277,7 +354,7 @@
     ready to hand over.</p>
   </header>
 
-  <div class="cutline" aria-hidden="true"><span>Job card — fill below the line</span></div>
+  <div class="cutline" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Job card — fill below the line</span></div>
 
   <section>
     <div class="jobcard">
@@ -292,8 +369,9 @@
         </button>
       </div>
       <div class="form-body">
-        <textarea id="transcript" spellcheck="false" aria-label="Voice-note transcript"></textarea>
-        <p class="hint">A sample job is already on the card — press PRINT THE KIT to run it through, then swap in a real brief.</p>
+        <label class="ta-label" for="transcript">Transcript — paste the voice note as text</label>
+        <textarea id="transcript" spellcheck="false" aria-describedby="briefHint"></textarea>
+        <p class="hint" id="briefHint">A sample job is already on the card — press PRINT THE KIT to run it through, then swap in a real brief.</p>
 
         <div class="overrides">
           <div class="field">
@@ -324,38 +402,42 @@
 
         <div class="actions">
           <button class="btn-press" id="generateBtn" type="button">Print the kit</button>
-          <p class="status" id="status"></p>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
         </div>
-        <div class="notice" id="notice"><span class="slip-tag">Correction slip</span><p id="noticeText"></p></div>
+        <div class="pressbar" aria-hidden="true"><i></i></div>
+        <div class="notice" id="notice" role="alert"><span class="slip-tag">Correction slip</span><p id="noticeText"></p></div>
       </div>
     </div>
   </section>
 
-  <section id="results">
+  <section id="results" aria-label="Generated kit">
     <div class="results-head">
-      <p class="label" style="margin:0"><span class="no">Output /</span> Off the press</p>
+      <div>
+        <p class="label" style="margin:0"><span class="no">Output /</span> Off the press</p>
+        <p class="press-meta" id="pressMeta"></p>
+      </div>
       <div class="stamp" aria-hidden="true">Kit ready</div>
     </div>
     <div class="grid2">
-      <div class="sheet">
+      <div class="sheet d1">
         <div class="perf" aria-hidden="true"></div>
         <p class="label">Sheet 1 — Extracted facts, as read from the brief</p>
         <dl class="facts" id="facts"></dl>
       </div>
-      <div class="sheet">
+      <div class="sheet d2">
         <div class="perf" aria-hidden="true"></div>
         <p class="label">Sheet 2 — business.json, receptionist config</p>
-        <p class="config" id="configSummary"></p>
+        <div class="config" id="configSummary"></div>
       </div>
     </div>
 
-    <div class="sheet">
+    <div class="sheet d3">
       <div class="perf" aria-hidden="true"></div>
       <p class="label">Sheet 3 — Packing list, files in this kit</p>
       <ul class="files" id="files"></ul>
     </div>
 
-    <div class="sheet">
+    <div class="sheet d4">
       <div class="perf" aria-hidden="true"></div>
       <p class="label">Sheet 4 — Queries before delivery</p>
       <ul class="questions" id="questions"></ul>
@@ -363,7 +445,7 @@
     </div>
   </section>
 
-  <div class="cutline" aria-hidden="true"><span>End of job — tear here</span></div>
+  <div class="cutline" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>End of job — tear here</span></div>
 
   <footer>
     <span>Missing details are asked about, never invented.</span>
@@ -435,26 +517,32 @@
     );
 
     const flags = result.flags || [];
-    const configLines = [
-      "name:        " + (b.name || "—"),
-      "services:    " + ((b.services || []).join(", ") || "—"),
-      "hours:       " + (b.hours || "—"),
-      "language:    " + (b.language || "—"),
-      "owner_phone: " + (b.phone || "—"),
-    ];
-    if (flags.includes("invalid_phone")) {
-      configLines.push("", "Flag: the phone in the brief was not a valid 10-digit");
-      configLines.push("number, so it was left out of business.json.");
-    }
-    if (flags.includes("services_defaulted")) {
-      configLines.push("", "Flag: services were not stated — a starter list");
-      configLines.push("for this business type was used.");
-    }
-    if (flags.includes("services_partial")) {
-      configLines.push("", "Flag: the services list may be incomplete —");
-      configLines.push("only the services above could be confirmed.");
-    }
-    $("configSummary").textContent = configLines.join("\n");
+    const cfg = $("configSummary");
+    const rows = [
+      ["name:", b.name],
+      ["services:", (b.services || []).join(", ")],
+      ["hours:", b.hours],
+      ["language:", b.language],
+      ["owner_phone:", b.phone],
+    ].map(([k, v]) => {
+      const row = document.createElement("div"); row.className = "crow";
+      const ck = document.createElement("span"); ck.className = "ck"; ck.textContent = k;
+      const cv = document.createElement("span"); cv.className = "cv"; cv.textContent = v || "—";
+      row.append(ck, cv);
+      return row;
+    });
+    const FLAG_TEXT = {
+      invalid_phone: "The phone in the brief was not a valid 10-digit number, so it was left out of business.json.",
+      services_defaulted: "Services were not stated — a starter list for this business type was used.",
+      services_partial: "The services list may be incomplete — only the services above could be confirmed.",
+    };
+    flags.filter((f) => FLAG_TEXT[f]).forEach((f) => {
+      const note = document.createElement("div"); note.className = "cflag";
+      const tag = document.createElement("b"); tag.textContent = "Flag — proofreader's note";
+      note.append(tag, document.createTextNode(FLAG_TEXT[f]));
+      rows.push(note);
+    });
+    cfg.replaceChildren(...rows);
 
     fileCount = 0;
     const f = result.files || {};
@@ -472,12 +560,25 @@
     $("noQuestions").style.display = qs.length ? "none" : "block";
 
     $("results").classList.add("show");
-    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("results").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
+  let jobCount = 1;
+  function stampJob() {
+    jobCount += 1;
+    const no = "BIB-" + String(jobCount).padStart(4, "0");
+    $("jobNo").textContent = no;
+    const now = new Date();
+    const when = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) +
+      " · " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    $("pressMeta").textContent = "Job " + no + " · Pressed " + when;
   }
 
   $("generateBtn").addEventListener("click", async () => {
     hideNotice();
     const btn = $("generateBtn");
+    const card = document.querySelector(".jobcard");
     const payload = { transcript: transcriptEl.value };
     const name = $("f-name").value.trim();
     const type = $("f-type").value;
@@ -489,7 +590,10 @@
     if (phone) payload.phone = phone;
 
     btn.disabled = true;
-    $("status").textContent = "On press…";
+    btn.textContent = "On the press…";
+    card.classList.add("printing");
+    $("results").setAttribute("aria-busy", "true");
+    $("status").textContent = "Setting type · inking · pressing";
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
@@ -516,6 +620,7 @@
         $("status").textContent = "";
         return;
       }
+      stampJob();
       render(data);
       $("status").textContent = "Kit printed — see below.";
     } catch (err) {
@@ -524,6 +629,9 @@
       $("status").textContent = "";
     } finally {
       btn.disabled = false;
+      btn.textContent = "Print the kit";
+      card.classList.remove("printing");
+      $("results").removeAttribute("aria-busy");
     }
   });
 </script>
